@@ -1,0 +1,8 @@
+&zephyr_udc0 {
+	hp_0 {
+		compatible = "usb-audio-hp";
+		feature-mute;
+		channel-l;
+		channel-r;
+	};
+};

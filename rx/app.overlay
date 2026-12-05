@@ -1,0 +1,62 @@
+/* RX on an nRF52840 SuperMini (nice!nano v2 compatible) built on the xiao_ble board.
+ * I2S to PCM5102A: BCK = P0.17, LRCK = P0.20, DIN = P0.22 (no MCK).
+ */
+
+/ {
+	pwmleds {
+		status = "disabled";
+	};
+};
+
+&pwm0 {
+	status = "disabled";
+};
+
+&qspi {
+	status = "disabled";
+};
+
+&pinctrl {
+	i2s0_default: i2s0_default {
+		group1 {
+			psels = <NRF_PSEL(I2S_SCK_M, 0, 17)>,
+				<NRF_PSEL(I2S_LRCK_M, 0, 20)>,
+				<NRF_PSEL(I2S_SDOUT, 0, 22)>;
+		};
+	};
+	i2s0_sleep: i2s0_sleep {
+		group1 {
+			psels = <NRF_PSEL(I2S_SCK_M, 0, 17)>,
+				<NRF_PSEL(I2S_LRCK_M, 0, 20)>,
+				<NRF_PSEL(I2S_SDOUT, 0, 22)>;
+			low-power-enable;
+		};
+	};
+};
+
+&i2s0 {
+	status = "okay";
+	/* HFXO is already started by the app; do not let the driver request it */
+	clock-source = "PCLK32M";
+	pinctrl-0 = <&i2s0_default>;
+	pinctrl-1 = <&i2s0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* nice!nano bootloader carries SoftDevice S140 6.1.1: the app starts at 0x26000. */
+&flash0 {
+	partitions {
+		/delete-node/ partition@0;
+		/delete-node/ partition@27000;
+
+		sd_partition: partition@0 {
+			label = "softdevice";
+			reg = <0x00000000 0x00026000>;
+		};
+
+		code_partition: partition@26000 {
+			label = "code_partition";
+			reg = <0x00026000 0x000c6000>;
+		};
+	};
+};
